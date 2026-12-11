@@ -1,4 +1,3 @@
-
 (() => {
   const archive = [
     ['105306304', '2024-06-29T18:00:00', 'JazzBaltica 2024', 'Timmendorfer Strand', 'Germany'],
@@ -358,7 +357,21 @@
     );
   }
 
+  function fixBandsintownBlockLayout() {
+    const block = document.querySelector(
+      '.fe-block-yui_3_17_2_1_1710810157055_27746'
+    );
+
+    if (!block) return;
+
+    block.style.setProperty('grid-column', '1 / -1', 'important');
+    block.style.setProperty('width', 'calc(100% - 45px)', 'important');
+    block.style.setProperty('justify-self', 'center', 'important');
+  }
+
   function refresh() {
+    fixBandsintownBlockLayout();
+
     document.querySelectorAll(blockSelector).forEach(block => {
       const list = block.querySelector('.sqs-tourdates');
       if (!list?.querySelector(`${rowSelector} ${buttonSelector}`)) return;
