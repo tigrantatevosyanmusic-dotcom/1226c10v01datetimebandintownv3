@@ -29,31 +29,65 @@
   const paginationStates = new WeakMap();
   const pageSize = 10;
 
-  if (!document.getElementById('tour-show-year-style')) {
-    const style = document.createElement('style');
+  // Button and year-label styles.
+  let style = document.getElementById('tour-show-year-style');
+
+  if (!style) {
+    style = document.createElement('style');
     style.id = 'tour-show-year-style';
-    style.textContent = `
-      .sqs-tourdates__date[data-show-year]::before {
-        content: attr(data-show-year) " ";
-      }
-
-      .sqs-tourdates__item[hidden] {
-        display: none !important;
-      }
-
-      .tourdates-load-more-wrap {
-        display: flex;
-        justify-content: center;
-        width: 100%;
-        margin: 24px 0;
-      }
-
-      .tourdates-load-more {
-        cursor: pointer;
-      }
-    `;
     document.head.appendChild(style);
   }
+
+  style.textContent = `
+    .sqs-tourdates__date[data-show-year]::before {
+      content: attr(data-show-year) " ";
+    }
+
+    .sqs-tourdates__item[hidden] {
+      display: none !important;
+    }
+
+    .tourdates-load-more-wrap {
+      display: flex !important;
+      justify-content: center !important;
+      width: 100%;
+      margin: 5px 0 24px !important;
+    }
+
+    .tourdates-load-more {
+      display: inline-block !important;
+      width: auto !important;
+      min-width: 0 !important;
+      height: auto !important;
+
+      padding: 7.65px 18.36px !important;
+      margin: 0 !important;
+
+      background: #525252 !important;
+      color: #FFFFFF !important;
+
+      border: 2px solid #525252 !important;
+      border-radius: 2px !important;
+      box-shadow: none !important;
+
+      font-family: Helvetica, Arial, sans-serif !important;
+      font-size: 15px !important;
+      font-weight: normal !important;
+      line-height: 1.4 !important;
+
+      text-transform: none !important;
+      letter-spacing: normal !important;
+
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .tourdates-load-more:hover {
+      background: #3F3F3F !important;
+      color: #FFFFFF !important;
+      border-color: #3F3F3F !important;
+    }
+  `;
 
   function webUrl(value) {
     if (!value) return null;
