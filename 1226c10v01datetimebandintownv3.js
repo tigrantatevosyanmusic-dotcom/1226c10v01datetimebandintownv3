@@ -45,7 +45,7 @@
         display: flex;
         justify-content: center;
         width: 100%;
-        margin: 24px 0;
+        margin: 5px 0 24px !important;
       }
 
       .tourdates-load-more {
@@ -53,26 +53,33 @@
         width: auto !important;
         min-width: 0 !important;
         height: auto !important;
-        padding: 10px 24px !important;
+
+        padding: 7.65px 18.36px !important;
         margin: 0 !important;
-        background: transparent !important;
-        color: #111 !important;
-        border: 1px solid #111 !important;
-        border-radius: 0 !important;
+
+        background: #525252 !important;
+        color: #FFFFFF !important;
+
+        border: 2px solid #525252 !important;
+        border-radius: 2px !important;
         box-shadow: none !important;
-        font-family: Georgia, "Times New Roman", serif !important;
-        font-size: 17px !important;
+
+        font-family: Helvetica, Arial, sans-serif !important;
+        font-size: 15px !important;
         font-weight: normal !important;
         line-height: 1.4 !important;
+
         text-transform: none !important;
         letter-spacing: normal !important;
+
         cursor: pointer;
         transition: background 0.2s ease, color 0.2s ease;
       }
 
       .tourdates-load-more:hover {
-        background: #111 !important;
-        color: #fff !important;
+        background: #3F3F3F !important;
+        color: #FFFFFF !important;
+        border-color: #3F3F3F !important;
       }
     `;
     document.head.appendChild(style);
@@ -292,7 +299,7 @@
       row.hidden = index >= state.visibleCount;
     });
 
-    // Explicitly remove the button when all concerts are visible.
+    // Hide the button when all concerts are visible.
     if (state.visibleCount >= rows.length) {
       state.wrapper.style.display = 'none';
     } else {
