@@ -54,6 +54,10 @@
       margin: 5px 0 24px !important;
     }
 
+    .tourdates-load-more-wrap[hidden] {
+      display: none !important;
+    }
+
     .tourdates-load-more {
       display: inline-block !important;
       width: auto !important;
