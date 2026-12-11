@@ -29,73 +29,72 @@
   const paginationStates = new WeakMap();
   const pageSize = 10;
 
-  // Button and year-label styles.
-  let style = document.getElementById('tour-show-year-style');
-
-  if (!style) {
-    style = document.createElement('style');
+  if (!document.getElementById('tour-show-year-style')) {
+    const style = document.createElement('style');
     style.id = 'tour-show-year-style';
+    style.textContent = `
+      .sqs-tourdates__date[data-show-year]::before {
+        content: attr(data-show-year) " ";
+      }
+
+      .sqs-tourdates__item[hidden] {
+        display: none !important;
+      }
+
+      .tourdates-load-more-wrap {
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        padding: 0 !important;
+        margin: 5px 0 24px !important;
+        position: relative !important;
+        left: 0 !important;
+      }
+
+      .tourdates-load-more-wrap[hidden] {
+        display: none !important;
+      }
+
+      .tourdates-load-more {
+        display: inline-block !important;
+        width: auto !important;
+        min-width: 0 !important;
+        height: auto !important;
+        padding: 7.65px 18.36px !important;
+        margin: 0 auto !important;
+
+        background: #525252 !important;
+        color: #FFFFFF !important;
+        border: 2px solid #525252 !important;
+        border-radius: 2px !important;
+        box-shadow: none !important;
+
+        font-family: Helvetica, Arial, sans-serif !important;
+        font-size: 15px !important;
+        font-weight: normal !important;
+        line-height: 1.4 !important;
+
+        text-transform: none !important;
+        letter-spacing: normal !important;
+
+        cursor: pointer;
+        transition: background 0.2s ease, color 0.2s ease;
+      }
+
+      .tourdates-load-more:hover {
+        background: #3F3F3F !important;
+        color: #FFFFFF !important;
+        border-color: #3F3F3F !important;
+      }
+
+      .sqs-tourdates.tourdates-all-shown {
+        padding-bottom: 40px !important;
+      }
+    `;
     document.head.appendChild(style);
   }
-
-  style.textContent = `
-    .sqs-tourdates__date[data-show-year]::before {
-      content: attr(data-show-year) " ";
-    }
-
-    .sqs-tourdates__item[hidden] {
-      display: none !important;
-    }
-
-    .sqs-tourdates.tourdates-all-shown {
-      padding-bottom: 40px !important;
-    }
-
-    .tourdates-load-more-wrap {
-      display: flex !important;
-      justify-content: center !important;
-      width: 100%;
-      margin: 5px 0 24px !important;
-    }
-
-    .tourdates-load-more-wrap[hidden] {
-      display: none !important;
-    }
-
-    .tourdates-load-more {
-      display: inline-block !important;
-      width: auto !important;
-      min-width: 0 !important;
-      height: auto !important;
-
-      padding: 7.65px 18.36px !important;
-      margin: 0 !important;
-
-      background: #525252 !important;
-      color: #FFFFFF !important;
-
-      border: 2px solid #525252 !important;
-      border-radius: 2px !important;
-      box-shadow: none !important;
-
-      font-family: Helvetica, Arial, sans-serif !important;
-      font-size: 15px !important;
-      font-weight: normal !important;
-      line-height: 1.4 !important;
-
-      text-transform: none !important;
-      letter-spacing: normal !important;
-
-      cursor: pointer;
-      transition: background 0.2s ease, color 0.2s ease;
-    }
-
-    .tourdates-load-more:hover {
-      background: #3F3F3F !important;
-      color: #FFFFFF !important;
-      border-color: #3F3F3F !important;
-    }
-  `;
 
   function webUrl(value) {
     if (!value) return null;
@@ -317,7 +316,6 @@
     });
 
     const allShown = rows.length <= state.visibleCount;
-
     state.wrapper.hidden = allShown;
     list.classList.toggle('tourdates-all-shown', allShown);
   }
@@ -329,6 +327,7 @@
 
     const archiveCount = isTigran ? addEvents(list, settings, archive) : 0;
 
+    // Apply pagination to the initial rows and archive.
     updatePagination(list);
 
     let apiCount = 0;
@@ -349,7 +348,7 @@
       }
     }
 
-    // Update pagination after API events have been added.
+    // Re-sort and update pagination after API events arrive.
     updatePagination(list);
 
     const total = list.querySelectorAll(rowSelector).length;
@@ -359,7 +358,34 @@
     );
   }
 
+  function fixBandsintownBlockLayout() {
+    const block = document.querySelector(
+      '.fe-block-yui_3_17_2_1_1710810157055_27746'
+    );
+
+    if (!block) return;
+
+    // Apply the layout correction only to the two affected portrait widths:
+    // Galaxy A55 (360px) and iPhone SE (375px).
+    const shouldFix = window.matchMedia(
+      '(min-width: 360px) and (max-width: 375px) and (orientation: portrait)'
+    ).matches;
+
+    if (shouldFix) {
+      block.style.setProperty('grid-column', '1 / -1', 'important');
+      block.style.setProperty('width', 'calc(100% - 45px)', 'important');
+      block.style.setProperty('justify-self', 'center', 'important');
+    } else {
+      // Remove only the inline properties added by this correction
+      // when the viewport is outside the affected range.
+      block.style.removeProperty('grid-column');
+      block.style.removeProperty('width');
+      block.style.removeProperty('justify-self');
+    }
+  }
+
   function refresh() {
+    fixBandsintownBlockLayout();
     document.querySelectorAll(blockSelector).forEach(block => {
       const list = block.querySelector('.sqs-tourdates');
       if (!list?.querySelector(`${rowSelector} ${buttonSelector}`)) return;
@@ -381,6 +407,7 @@
 
   function start() {
     refresh();
+    window.addEventListener('resize', fixBandsintownBlockLayout, { passive: true });
 
     let scheduled = false;
     const observer = new MutationObserver(records => {
