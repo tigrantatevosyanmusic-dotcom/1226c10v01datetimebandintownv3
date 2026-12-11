@@ -215,6 +215,7 @@
         continue;
       }
 
+      // Keep chronological order: oldest first, newest last.
       const index = rows.findIndex(row => getRowTime(row) > time);
       const row = buildRow(template, event);
 
@@ -227,12 +228,11 @@
     return added;
   }
 
-  // Show newest concerts first; reveal older concerts in groups of 10.
+  // Keep the original order (oldest to newest).
+  // Show the newest 10 at the bottom of the list.
+  // Show More reveals progressively older events.
   function updatePagination(list) {
     const rows = [...list.querySelectorAll(rowSelector)];
-
-    rows.sort((a, b) => getRowTime(b) - getRowTime(a));
-    rows.forEach(row => list.appendChild(row));
 
     if (!paginationStates.has(list)) {
       paginationStates.set(list, {
@@ -266,8 +266,12 @@
       state.button = button;
     }
 
+    // Hide the oldest rows at the beginning.
+    // Keep the newest visibleCount rows at the end.
+    const firstVisibleIndex = Math.max(0, rows.length - state.visibleCount);
+
     rows.forEach((row, index) => {
-      row.hidden = index >= state.visibleCount;
+      row.hidden = index < firstVisibleIndex;
     });
 
     state.wrapper.hidden = rows.length <= state.visibleCount;
@@ -280,7 +284,6 @@
 
     const archiveCount = isTigran ? addEvents(list, settings, archive) : 0;
 
-    // Apply pagination to the initial rows and archive.
     updatePagination(list);
 
     let apiCount = 0;
@@ -301,7 +304,7 @@
       }
     }
 
-    // Re-sort and update pagination after API events arrive.
+    // Update pagination after API events have been added.
     updatePagination(list);
 
     const total = list.querySelectorAll(rowSelector).length;
