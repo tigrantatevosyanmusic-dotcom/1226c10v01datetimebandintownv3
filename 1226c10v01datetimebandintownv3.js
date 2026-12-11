@@ -1,6 +1,6 @@
 (() => {
   const archive = [
-    ['105306304', '2024-06-29T18:00:00', 'JazzBaltica 2024', 'Timmendorfer Strand', 'Germany'],
+    ['105306304', '2024-06-29T18:00:00', 'JazzBalвtica 2024', 'Timmendorfer Strand', 'Germany'],
     ['105322874', '2024-09-14T20:00:00', 'Sendesaal Bremen, Season Opening', 'Bremen', 'Germany'],
     ['105600572', '2024-10-28T19:00:00', 'Cafe Hahn', 'Coblenz', 'Germany'],
     ['105322877', '2024-11-30T20:00:00', 'Sendesaal Bremen', 'Bremen', 'Germany'],
