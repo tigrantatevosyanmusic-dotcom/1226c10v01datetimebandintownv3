@@ -92,6 +92,28 @@
       .sqs-tourdates.tourdates-all-shown {
         padding-bottom: 40px !important;
       }
+
+      /* Mobile event text and action-button layout */
+      @media screen and (max-width: 395px) {
+        .sqs-tourdates__item {
+          position: relative !important;
+        }
+
+        .sqs-tourdates__actions {
+          position: absolute !important;
+          right: 3px !important;
+          left: auto !important;
+        }
+
+        .sqs-tourdates__actions a {
+          left: 0 !important;
+        }
+
+        .sqs-tourdates__venue-name {
+          box-sizing: border-box !important;
+          padding-right: 120px !important;
+        }
+      }
     `;
     document.head.appendChild(style);
   }
