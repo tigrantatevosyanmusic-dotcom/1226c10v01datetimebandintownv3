@@ -49,7 +49,30 @@
       }
 
       .tourdates-load-more {
+        display: inline-block !important;
+        width: auto !important;
+        min-width: 0 !important;
+        height: auto !important;
+        padding: 10px 24px !important;
+        margin: 0 !important;
+        background: transparent !important;
+        color: #111 !important;
+        border: 1px solid #111 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        font-family: Georgia, "Times New Roman", serif !important;
+        font-size: 17px !important;
+        font-weight: normal !important;
+        line-height: 1.4 !important;
+        text-transform: none !important;
+        letter-spacing: normal !important;
         cursor: pointer;
+        transition: background 0.2s ease, color 0.2s ease;
+      }
+
+      .tourdates-load-more:hover {
+        background: #111 !important;
+        color: #fff !important;
       }
     `;
     document.head.appendChild(style);
@@ -215,7 +238,6 @@
         continue;
       }
 
-      // Keep chronological order: oldest first, newest last.
       const index = rows.findIndex(row => getRowTime(row) > time);
       const row = buildRow(template, event);
 
@@ -228,11 +250,12 @@
     return added;
   }
 
-  // Keep the original order (oldest to newest).
-  // Show the newest 10 at the bottom of the list.
-  // Show More reveals progressively older events.
+  // Newest concerts first; reveal 10 more with each click.
   function updatePagination(list) {
     const rows = [...list.querySelectorAll(rowSelector)];
+
+    rows.sort((a, b) => getRowTime(b) - getRowTime(a));
+    rows.forEach(row => list.appendChild(row));
 
     if (!paginationStates.has(list)) {
       paginationStates.set(list, {
@@ -250,8 +273,7 @@
 
       const button = document.createElement('button');
       button.type = 'button';
-      button.className =
-        'sqs-editable-button sqs-button-element--primary tourdates-load-more';
+      button.className = 'tourdates-load-more';
       button.textContent = 'Show More';
 
       button.addEventListener('click', () => {
@@ -266,15 +288,16 @@
       state.button = button;
     }
 
-    // Hide the oldest rows at the beginning.
-    // Keep the newest visibleCount rows at the end.
-    const firstVisibleIndex = Math.max(0, rows.length - state.visibleCount);
-
     rows.forEach((row, index) => {
-      row.hidden = index < firstVisibleIndex;
+      row.hidden = index >= state.visibleCount;
     });
 
-    state.wrapper.hidden = rows.length <= state.visibleCount;
+    // Explicitly remove the button when all concerts are visible.
+    if (state.visibleCount >= rows.length) {
+      state.wrapper.style.display = 'none';
+    } else {
+      state.wrapper.style.display = 'flex';
+    }
   }
 
   async function initialize(list, settings, appId) {
@@ -304,7 +327,6 @@
       }
     }
 
-    // Update pagination after API events have been added.
     updatePagination(list);
 
     const total = list.querySelectorAll(rowSelector).length;
