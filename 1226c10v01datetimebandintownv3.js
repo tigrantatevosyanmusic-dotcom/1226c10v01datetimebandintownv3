@@ -47,6 +47,10 @@
       display: none !important;
     }
 
+    .sqs-tourdates.tourdates-all-shown {
+      padding-bottom: 40px !important;
+    }
+
     .tourdates-load-more-wrap {
       display: flex !important;
       justify-content: center !important;
@@ -312,7 +316,10 @@
       row.hidden = index < firstVisibleIndex;
     });
 
-    state.wrapper.hidden = rows.length <= state.visibleCount;
+    const allShown = rows.length <= state.visibleCount;
+
+    state.wrapper.hidden = allShown;
+    list.classList.toggle('tourdates-all-shown', allShown);
   }
 
   async function initialize(list, settings, appId) {
