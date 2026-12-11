@@ -301,7 +301,7 @@
       });
 
       wrapper.appendChild(button);
-      list.insertAdjacentElement('afterend', wrapper);
+      list.appendChild(wrapper);
 
       state.wrapper = wrapper;
       state.button = button;
