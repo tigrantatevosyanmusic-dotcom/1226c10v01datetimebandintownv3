@@ -109,10 +109,15 @@
           left: 0 !important;
         }
 
-        .sqs-tourdates__venue-name {
-          box-sizing: border-box !important;
-          padding-right: 120px !important;
-        }
+        .sqs-tourdates__venuelocation {
+  box-sizing: border-box !important;
+  padding-right: 120px !important;
+}
+
+.sqs-tourdates__venue {
+  max-width: 160px !important;
+  box-sizing: border-box !important;
+}
       }
     `;
     document.head.appendChild(style);
