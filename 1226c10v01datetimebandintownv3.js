@@ -1,13 +1,13 @@
 (() => {
   const archive = [
-    ['105306304', '2024-06-29T18:00:00', 'JazzBalвtica 2024', 'Timmendorfer Strand', 'Germany'],
+    ['105306304', '2024-06-29T18:00:00', 'JazzBaltica 2024', 'Timmendorfer Strand', 'Germany'],
     ['105322874', '2024-09-14T20:00:00', 'Sendesaal Bremen, Season Opening', 'Bremen', 'Germany'],
     ['105600572', '2024-10-28T19:00:00', 'Cafe Hahn', 'Coblenz', 'Germany'],
     ['105322877', '2024-11-30T20:00:00', 'Sendesaal Bremen', 'Bremen', 'Germany'],
     ['106175612', '2024-12-22T21:00:00', 'Zig Zag Jazz Club', 'Berlin', 'Germany'],
     ['106175652', '2025-01-18T19:00:00', 'Festival Jazz a la Calle', 'Mercedes', 'Uruguay'],
     ['106410284', '2025-04-05T20:00:00', 'Piano di Primo al Primo Piano', 'Allschwil', 'Switzerland'],
-    ['106825626', '2025-07-19T20:00:00', 'JazzHall SummerFestival 2025', 'Hamburg', 'Germany'],
+    ['106825626', '2025-07-19T20:00:00', 'JazzHall SummerFаestival 2025', 'Hamburg', 'Germany'],
     ['107455212', '2025-10-18T20:00:00', 'Kursaal Gastronomie', 'Stuttgart', 'Germany'],
     ['107205994', '2025-10-19T19:00:00', 'Cultural Association Zehntscheuer e. V.', 'Rottenburg am Neckar', 'Germany']
   ].map(([id, datetime, name, city, country]) => ({
