@@ -23,13 +23,12 @@
   const rowSelector = '.sqs-tourdates__item';
   const buttonSelector = 'a.sqs-tourdates__button';
   const dateSelector = '[data-tour-datetime]';
-  const pageSize = 10;
 
   const initialized = new WeakSet();
   const requests = new Map();
   const paginationStates = new WeakMap();
+  const pageSize = 10;
 
-  // Existing year display + new Show More styles
   if (!document.getElementById('tour-show-year-style')) {
     const style = document.createElement('style');
     style.id = 'tour-show-year-style';
@@ -122,56 +121,6 @@
         if (label !== nextLabel) btn.textContent = nextLabel;
         btn.classList.toggle('notify-me', !hasTickets);
       }
-    }
-  }
-
-  // NEW: Show More pagination
-  function updatePagination(list) {
-    const rows = [...list.querySelectorAll(rowSelector)];
-
-    if (!paginationStates.has(list)) {
-      paginationStates.set(list, {
-        visibleCount: pageSize,
-        wrapper: null,
-        button: null
-      });
-    }
-
-    const state = paginationStates.get(list);
-
-    // Create the button only once
-    if (!state.wrapper) {
-      const wrapper = document.createElement('div');
-      wrapper.className = 'tourdates-load-more-wrap';
-
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className =
-        'sqs-editable-button sqs-button-element--primary tourdates-load-more';
-      button.textContent = 'Show More';
-
-      button.addEventListener('click', () => {
-        state.visibleCount += pageSize;
-        updatePagination(list);
-      });
-
-      wrapper.appendChild(button);
-      list.insertAdjacentElement('afterend', wrapper);
-
-      state.wrapper = wrapper;
-      state.button = button;
-    }
-
-    // Show only the requested number of rows
-    rows.forEach((row, index) => {
-      row.hidden = index >= state.visibleCount;
-    });
-
-    // Hide the button when everything is visible
-    if (rows.length <= state.visibleCount) {
-      state.wrapper.hidden = true;
-    } else {
-      state.wrapper.hidden = false;
     }
   }
 
@@ -278,6 +227,52 @@
     return added;
   }
 
+  // Show newest concerts first; reveal older concerts in groups of 10.
+  function updatePagination(list) {
+    const rows = [...list.querySelectorAll(rowSelector)];
+
+    rows.sort((a, b) => getRowTime(b) - getRowTime(a));
+    rows.forEach(row => list.appendChild(row));
+
+    if (!paginationStates.has(list)) {
+      paginationStates.set(list, {
+        visibleCount: pageSize,
+        wrapper: null,
+        button: null
+      });
+    }
+
+    const state = paginationStates.get(list);
+
+    if (!state.wrapper) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'tourdates-load-more-wrap';
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className =
+        'sqs-editable-button sqs-button-element--primary tourdates-load-more';
+      button.textContent = 'Show More';
+
+      button.addEventListener('click', () => {
+        state.visibleCount += pageSize;
+        updatePagination(list);
+      });
+
+      wrapper.appendChild(button);
+      list.insertAdjacentElement('afterend', wrapper);
+
+      state.wrapper = wrapper;
+      state.button = button;
+    }
+
+    rows.forEach((row, index) => {
+      row.hidden = index >= state.visibleCount;
+    });
+
+    state.wrapper.hidden = rows.length <= state.visibleCount;
+  }
+
   async function initialize(list, settings, appId) {
     const originalCount = list.querySelectorAll(rowSelector).length;
     const artist = String(settings.artistId || '').trim();
@@ -285,7 +280,7 @@
 
     const archiveCount = isTigran ? addEvents(list, settings, archive) : 0;
 
-    // Apply pagination immediately after adding archive events
+    // Apply pagination to the initial rows and archive.
     updatePagination(list);
 
     let apiCount = 0;
@@ -306,11 +301,10 @@
       }
     }
 
-    // Re-apply pagination after API events have been added
+    // Re-sort and update pagination after API events arrive.
     updatePagination(list);
 
     const total = list.querySelectorAll(rowSelector).length;
-
     console.info(
       `[Shows] Original ${originalCount}, archive ${archiveCount}, ` +
       `API ${apiCount}, total ${total}.`
@@ -331,7 +325,6 @@
 
       list.querySelectorAll(rowSelector).forEach(updateRow);
 
-      // Keep pagination synchronized with the current rows
       if (paginationStates.has(list)) {
         updatePagination(list);
       }
