@@ -1,5 +1,9 @@
 (() => {
   const archive = [
+    ['105306304', '2024-06-29T18:00:00', 'JazzBaltica 2024', 'Timmendorfer Strand', 'Germany'],
+    ['105322874', '2024-09-14T20:00:00', 'Sendesaal Bremen, Season Opening', 'Bremen', 'Germany'],
+    ['105600572', '2024-10-28T19:00:00', 'Cafe Hahn', 'Coblenz', 'Germany'],
+    ['105322877', '2024-11-30T20:00:00', 'Sendesaal Bremen', 'Bremen', 'Germany'],
     ['106175612', '2024-12-22T21:00:00', 'Zig Zag Jazz Club', 'Berlin', 'Germany'],
     ['106175652', '2025-01-18T19:00:00', 'Festival Jazz a la Calle', 'Mercedes', 'Uruguay'],
     ['106410284', '2025-04-05T20:00:00', 'Piano di Primo al Primo Piano', 'Allschwil', 'Switzerland'],
