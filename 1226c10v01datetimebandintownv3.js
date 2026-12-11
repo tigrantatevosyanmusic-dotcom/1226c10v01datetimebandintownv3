@@ -62,7 +62,7 @@
         width: auto !important;
         min-width: 0 !important;
         height: auto !important;
-        padding: 7.65px 18.36px !important;
+        padding: 6.885px 16.524px !important;
         margin: 0 auto !important;
 
         background: #525252 !important;
