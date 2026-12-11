@@ -380,7 +380,7 @@
     // Apply the correction only to the affected portrait phone widths:
     // Galaxy A55 (360px) and iPhone SE (375px).
     const shouldFix = window.matchMedia(
-      '(min-width: 360px) and (max-width: 375px) and (orientation: portrait)'
+      '(min-width: 360px) and (max-width: 376px) and (orientation: portrait)'
     ).matches;
 
     if (shouldFix) {
