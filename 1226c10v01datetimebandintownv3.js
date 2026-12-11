@@ -1,3 +1,4 @@
+
 (() => {
   const archive = [
     ['105306304', '2024-06-29T18:00:00', 'JazzBaltica 2024', 'Timmendorfer Strand', 'Germany'],
@@ -7,7 +8,7 @@
     ['106175612', '2024-12-22T21:00:00', 'Zig Zag Jazz Club', 'Berlin', 'Germany'],
     ['106175652', '2025-01-18T19:00:00', 'Festival Jazz a la Calle', 'Mercedes', 'Uruguay'],
     ['106410284', '2025-04-05T20:00:00', 'Piano di Primo al Primo Piano', 'Allschwil', 'Switzerland'],
-    ['106825626', '2025-07-19T20:00:00', 'JazzHall SummerFаestival 2025', 'Hamburg', 'Germany'],
+    ['106825626', '2025-07-19T20:00:00', 'JazzHall SummerFestival 2025', 'Hamburg', 'Germany'],
     ['107455212', '2025-10-18T20:00:00', 'Kursaal Gastronomie', 'Stuttgart', 'Germany'],
     ['107205994', '2025-10-19T19:00:00', 'Cultural Association Zehntscheuer e. V.', 'Rottenburg am Neckar', 'Germany']
   ].map(([id, datetime, name, city, country]) => ({
@@ -22,15 +23,34 @@
   const rowSelector = '.sqs-tourdates__item';
   const buttonSelector = 'a.sqs-tourdates__button';
   const dateSelector = '[data-tour-datetime]';
+  const pageSize = 10;
+
   const initialized = new WeakSet();
   const requests = new Map();
+  const paginationStates = new WeakMap();
 
+  // Existing year display + new Show More styles
   if (!document.getElementById('tour-show-year-style')) {
     const style = document.createElement('style');
     style.id = 'tour-show-year-style';
     style.textContent = `
       .sqs-tourdates__date[data-show-year]::before {
         content: attr(data-show-year) " ";
+      }
+
+      .sqs-tourdates__item[hidden] {
+        display: none !important;
+      }
+
+      .tourdates-load-more-wrap {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        margin: 24px 0;
+      }
+
+      .tourdates-load-more {
+        cursor: pointer;
       }
     `;
     document.head.appendChild(style);
@@ -105,6 +125,56 @@
     }
   }
 
+  // NEW: Show More pagination
+  function updatePagination(list) {
+    const rows = [...list.querySelectorAll(rowSelector)];
+
+    if (!paginationStates.has(list)) {
+      paginationStates.set(list, {
+        visibleCount: pageSize,
+        wrapper: null,
+        button: null
+      });
+    }
+
+    const state = paginationStates.get(list);
+
+    // Create the button only once
+    if (!state.wrapper) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'tourdates-load-more-wrap';
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className =
+        'sqs-editable-button sqs-button-element--primary tourdates-load-more';
+      button.textContent = 'Show More';
+
+      button.addEventListener('click', () => {
+        state.visibleCount += pageSize;
+        updatePagination(list);
+      });
+
+      wrapper.appendChild(button);
+      list.insertAdjacentElement('afterend', wrapper);
+
+      state.wrapper = wrapper;
+      state.button = button;
+    }
+
+    // Show only the requested number of rows
+    rows.forEach((row, index) => {
+      row.hidden = index >= state.visibleCount;
+    });
+
+    // Hide the button when everything is visible
+    if (rows.length <= state.visibleCount) {
+      state.wrapper.hidden = true;
+    } else {
+      state.wrapper.hidden = false;
+    }
+  }
+
   async function fetchEvents(artist, appId) {
     const url = new URL(
       `https://rest.bandsintown.com/artists/${encodeURIComponent(artist)}/events/`
@@ -117,7 +187,7 @@
 
     const events = await response.json();
     if (!Array.isArray(events)) {
-      throw new Error('Bandsintown không trả về danh sách sự kiện.');
+      throw new Error('Bandsintown не вернул список концертов.');
     }
 
     return events;
@@ -153,7 +223,8 @@
 
     function addButton(label, href) {
       const button = document.createElement('a');
-      button.className = 'sqs-editable-button sqs-button-element--primary sqs-tourdates__button';
+      button.className =
+        'sqs-editable-button sqs-button-element--primary sqs-tourdates__button';
       button.href = href;
       button.textContent = label;
       actions.appendChild(button);
@@ -211,7 +282,12 @@
     const originalCount = list.querySelectorAll(rowSelector).length;
     const artist = String(settings.artistId || '').trim();
     const isTigran = /^(tigran tatevosyan|(?:id_)?15539998)$/i.test(artist);
+
     const archiveCount = isTigran ? addEvents(list, settings, archive) : 0;
+
+    // Apply pagination immediately after adding archive events
+    updatePagination(list);
+
     let apiCount = 0;
 
     if (artist && appId) {
@@ -223,16 +299,21 @@
 
         const events = await requests.get(key);
         if (!list.isConnected) return;
+
         apiCount = addEvents(list, settings, events);
       } catch (error) {
-        console.warn(`[Shows] Chưa tải được dữ liệu từ API: ${error.message}`);
+        console.warn(`[Shows] Could not load API data: ${error.message}`);
       }
     }
 
+    // Re-apply pagination after API events have been added
+    updatePagination(list);
+
     const total = list.querySelectorAll(rowSelector).length;
+
     console.info(
-      `[Shows] Có sẵn ${originalCount}, thêm từ lịch sử ${archiveCount}, ` +
-      `thêm từ API ${apiCount}, tổng ${total}.`
+      `[Shows] Original ${originalCount}, archive ${archiveCount}, ` +
+      `API ${apiCount}, total ${total}.`
     );
   }
 
@@ -249,6 +330,11 @@
       }
 
       list.querySelectorAll(rowSelector).forEach(updateRow);
+
+      // Keep pagination synchronized with the current rows
+      if (paginationStates.has(list)) {
+        updatePagination(list);
+      }
     });
   }
 
