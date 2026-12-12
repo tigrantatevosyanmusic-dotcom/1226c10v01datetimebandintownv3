@@ -62,12 +62,12 @@
         width: auto !important;
         min-width: 0 !important;
         height: auto !important;
-        padding: 6.885px 16.524px !important;
+        padding: 2px 10px !important;
         margin: 0 auto !important;
 
         background: #525252 !important;
         color: #FFFFFF !important;
-        border: 2px solid #525252 !important;
+        border: 3px solid #525252 !important;
         border-radius: 2px !important;
         box-shadow: none !important;
 
